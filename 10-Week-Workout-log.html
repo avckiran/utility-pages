@@ -253,7 +253,7 @@
               <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-800 dark:text-sky-200 font-semibold">~75% Load • Active Recovery</span>
             </div>
             <p class="text-xs text-zinc-600 dark:text-zinc-300 mt-1 leading-relaxed">
-              Strength weights are automatically scaled down by <strong>~25%</strong> from last week while keeping the same sets and reps. Day 3 &amp; Day 4 HIIT videos are swapped for <strong>20–30 min light incline treadmill walks (110–130 bpm)</strong>.
+              Strength weights are automatically scaled down by <strong>~25%</strong> from last week while keeping the same sets and reps. Day 3 stays a steady <strong>Zone-2 cardio walk</strong>, and Day 4's HIIT video is swapped for a <strong>20–30 min light incline treadmill walk (110–130 bpm)</strong>.
             </p>
           </div>
         </div>
@@ -437,7 +437,6 @@
       const isDark = pref === 'dark' || (pref === 'system' && systemMediaQuery.matches);
       document.documentElement.classList.toggle('dark', isDark);
       updateThemeSwitcherUI(pref);
-      // Re-render analytics chart if currently visible so SVG strokes adapt to theme
       if (!document.getElementById('analyticsView').classList.contains('hidden')) {
         renderAnalyticsChart();
       }
@@ -472,8 +471,28 @@
     });
 
     // =========================================================================
-    // 1. HORIZON 1 PROGRAM DEFINITION
+    // 1. HORIZON 1 PROGRAM DEFINITION (DAY 3 ZONE-2 40M + DAY 4 ALTERNATING HIIT)
     // =========================================================================
+    const HIIT_VIDEOS = {
+      db: {
+        key: 'db',
+        badge: 'Odd Week • DB HIIT',
+        title: '30 Minute Full Body Dumbbell HIIT Training (Juice & Toya)',
+        url: 'https://youtu.be/czow6GlY_PA?si=o8UjRcU7gRGqHo6G',
+        embedId: 'czow6GlY_PA',
+        details: '3 blocks (Upper, Lower, Abs) • 6 exercises/block × 2 sets (25s work / 10s rest). Warm-up & cool-down baked in.'
+      },
+      cardio: {
+        key: 'cardio',
+        badge: 'Even Week • Cardio HIIT',
+        title: '20 Minute Nonstop X Cardio HIIT Workout (Juice & Toya)',
+        url: 'https://www.youtube.com/watch?v=TXSUM5HNxD4',
+        embedId: 'TXSUM5HNxD4',
+        details: '10 bodyweight cardio movements × 2 sets. Warm-up & cool-down baked in. Choose Juice (20 min nonstop) or Toya (45s work / 15s rest).',
+        modes: ['Nonstop 20 Min (Juice)', '45s Work / 15s Rest (Toya)']
+      }
+    };
+
     const PROGRAM = {
       totalWeeks: 10,
       deloadWeeks: [4, 8],
@@ -665,36 +684,22 @@
         {
           id: 'day3',
           shortTitle: 'Day 3',
-          title: 'Day 3 — Cardio HIIT',
-          focus: 'Aerobic Power & Stamina',
-          type: 'video_cardio',
-          video: {
-            title: '20 Minute Nonstop X Cardio HIIT Workout (Juice & Toya)',
-            url: 'https://www.youtube.com/watch?v=TXSUM5HNxD4',
-            embedId: 'TXSUM5HNxD4',
-            details: '10 bodyweight cardio movements × 2 sets. Warm-up & cool-down baked in. Choose Juice (20 min nonstop) or Toya (45s work / 15s rest).',
-            modes: ['Nonstop 20 Min (Juice)', '45s Work / 15s Rest (Toya)']
-          },
-          deloadSub: {
-            title: 'Deload Active Recovery: Light Incline Treadmill Walk',
-            details: 'Skip high-impact HIIT this week. Walk 20–30 minutes at a gentle incline while keeping heart rate strictly between 110–130 bpm.'
-          }
+          title: 'Day 3 — Zone-2 Cardio (40 Min)',
+          focus: 'Aerobic Base • Mitochondrial Endurance • 110–130 BPM',
+          type: 'zone2_cardio',
+          targetMinutes: 40,
+          details: '40 minutes steady-state aerobic cardio (incline treadmill walk, outdoor brisk walk, bike, or rower). Keep heart rate locked in the 110–130 bpm conversational Zone-2 range.',
+          deloadDetails: 'Deload Week: Keep this session relaxed and restorative — 30–40 minutes easy pace at 110–125 bpm.'
         },
         {
           id: 'day4',
           shortTitle: 'Day 4',
-          title: 'Day 4 — DB HIIT',
-          focus: 'Full-Body Metabolic Conditioning',
-          type: 'video_db',
-          video: {
-            title: '30 Minute Full Body Dumbbell HIIT Training (Juice & Toya)',
-            url: 'https://youtu.be/czow6GlY_PA?si=o8UjRcU7gRGqHo6G',
-            embedId: 'czow6GlY_PA',
-            details: '3 blocks (Upper, Lower, Abs) • 6 exercises/block × 2 sets (25s work / 10s rest). Warm-up & cool-down baked in.'
-          },
+          title: 'Day 4 — Alternating HIIT',
+          focus: 'Odd Weeks: DB HIIT (30m) • Even Weeks: Cardio HIIT (20m)',
+          type: 'alternating_hiit',
           deloadSub: {
             title: 'Deload Active Recovery: Light Incline Treadmill Walk',
-            details: 'Skip Dumbbell HIIT this week to let joints and nervous system recover. Walk 20–30 minutes on a light incline at 110–130 bpm.'
+            details: 'Skip HIIT this week to let joints and nervous system recover. Walk 20–30 minutes on a light incline at 110–130 bpm.'
           }
         },
         {
@@ -809,8 +814,8 @@
         days: {
           day1: { completed: false, warmupDone: false, cooldownDone: false, exercises: {}, notes: '' },
           day2: { completed: false, warmupDone: false, cooldownDone: false, exercises: {}, notes: '' },
-          day3: { completed: false, mode: 'Nonstop 20 Min (Juice)', duration: '', incline: '', bpm: '', notes: '' },
-          day4: { completed: false, dbSet1: '', dbSet2: '', duration: '', incline: '', bpm: '', notes: '' },
+          day3: { completed: false, mode: 'Incline Treadmill Walk', duration: '40', incline: '', bpm: '', notes: '' },
+          day4: { completed: false, mode: 'Nonstop 20 Min (Juice)', dbSet1: '', dbSet2: '', duration: '', incline: '', bpm: '', notes: '' },
           day5: { completed: false, warmupDone: false, cooldownDone: false, exercises: {}, notes: '' }
         },
         zone2Walks: [
@@ -854,6 +859,10 @@
     // =========================================================================
     function isDeloadWeek(weekNum) {
       return PROGRAM.deloadWeeks.includes(Number(weekNum));
+    }
+
+    function getDay4VideoForWeek(weekNum) {
+      return Number(weekNum) % 2 === 1 ? HIIT_VIDEOS.db : HIIT_VIDEOS.cardio;
     }
 
     function getPriorWorkingReference(weekNum, dayId, exerciseId) {
@@ -1072,8 +1081,10 @@
 
       if (day.type === 'strength') {
         container.innerHTML = renderStrengthDayHTML(day, dayState, weekNum, deload);
+      } else if (day.type === 'zone2_cardio') {
+        container.innerHTML = renderZone2CardioDayHTML(day, dayState, weekNum, deload);
       } else {
-        container.innerHTML = renderConditioningDayHTML(day, dayState, weekNum, deload);
+        container.innerHTML = renderAlternatingHiitDayHTML(day, dayState, weekNum, deload);
       }
     }
 
@@ -1261,14 +1272,91 @@
       `;
     }
 
-    function renderConditioningDayHTML(day, dayState, weekNum, deload) {
+    function renderZone2CardioDayHTML(day, dayState, weekNum, deload) {
+      const cardioModes = [
+        'Incline Treadmill Walk',
+        'Outdoor Lake / Brisk Walk',
+        'Stationary Bike',
+        'Elliptical / Rower'
+      ];
+      const currentMode = cardioModes.includes(dayState.mode) ? dayState.mode : 'Incline Treadmill Walk';
+
+      return `
+        <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-5 border-sky-500/30">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-200 dark:border-white/10">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold">Week ${weekNum} • Steady-State Aerobic</span>
+                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold">110–130 BPM</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white mt-0.5">${day.title}</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${day.focus}</p>
+            </div>
+
+            <button
+              onclick="toggleDayComplete('${day.id}')"
+              class="px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
+                dayState.completed
+                  ? 'bg-sky-500 text-zinc-950 shadow-md shadow-sky-500/25'
+                  : 'bg-zinc-200/90 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white border border-zinc-300/70 dark:border-white/10'
+              }">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>${dayState.completed ? 'Zone-2 Completed!' : 'Complete Workout'}</span>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <h3 class="text-sm font-bold text-sky-700 dark:text-sky-300">Target: 40 Minutes in Zone 2 (110–130 bpm)</h3>
+              <p class="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">${deload ? day.deloadDetails : day.details}</p>
+            </div>
+            <button onclick="startRestTimer(2400)" class="shrink-0 px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/35 text-sky-800 dark:text-sky-200 text-xs font-mono font-bold transition">
+              Start 40m Timer
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="sub-card p-3.5 rounded-2xl">
+              <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Cardio Modality</label>
+              <select onchange="updateCondField('${day.id}', 'mode', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-sky-500">
+                ${cardioModes
+                  .map(m => `<option value="${m}" ${currentMode === m ? 'selected' : ''}>${m}</option>`)
+                  .join('')}
+              </select>
+            </div>
+
+            <div class="sub-card p-3.5 rounded-2xl">
+              <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Duration (min)</label>
+              <input type="number" placeholder="40" value="${dayState.duration || '40'}" onchange="updateCondField('${day.id}', 'duration', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-sky-500" />
+            </div>
+
+            <div class="sub-card p-3.5 rounded-2xl">
+              <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Incline / Level</label>
+              <input type="number" step="0.5" placeholder="4.0" value="${dayState.incline || ''}" onchange="updateCondField('${day.id}', 'incline', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-sky-500" />
+            </div>
+
+            <div class="sub-card p-3.5 rounded-2xl">
+              <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Avg Heart Rate (bpm)</label>
+              <input type="number" placeholder="122" value="${dayState.bpm || ''}" onchange="updateCondField('${day.id}', 'bpm', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-sky-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">Zone-2 Session Notes</label>
+            <textarea rows="2" placeholder="Speed, incline, how legs felt after Day 1 & Day 2..." onchange="updateDayNote('${day.id}', this.value)" class="w-full themed-input focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none">${dayState.notes || ''}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAlternatingHiitDayHTML(day, dayState, weekNum, deload) {
       if (deload) {
         return `
           <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-5 border-sky-500/30">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-200 dark:border-white/10">
               <div>
                 <span class="text-xs font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold">Week ${weekNum} • Deload Recovery</span>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white mt-0.5">${day.shortTitle} — Incline Treadmill Walk</h2>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white mt-0.5">Day 4 — Incline Treadmill Walk</h2>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Active Recovery Swap (Replaces HIIT Video during Deload)</p>
               </div>
 
@@ -1312,40 +1400,45 @@
         `;
       }
 
-      const extraInputsHTML =
-        day.type === 'video_cardio'
-          ? `
-            <div class="sub-card p-3.5 rounded-2xl">
-              <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Pacing Mode</label>
-              <select onchange="updateCondField('${day.id}', 'mode', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-emerald-500">
-                ${day.video.modes
-                  .map(m => `<option value="${m}" ${dayState.mode === m ? 'selected' : ''}>${m}</option>`)
-                  .join('')}
-              </select>
-            </div>
-            <div class="sub-card p-3.5 rounded-2xl">
-              <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Avg Heart Rate (bpm)</label>
-              <input type="number" placeholder="148" value="${dayState.bpm || ''}" onchange="updateCondField('${day.id}', 'bpm', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-emerald-500" />
-            </div>
-          `
-          : `
-            <div class="sub-card p-3.5 rounded-2xl">
-              <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Set 1 Dumbbells (lbs)</label>
-              <input type="number" step="2.5" placeholder="15" value="${dayState.dbSet1 || ''}" onchange="updateCondField('${day.id}', 'dbSet1', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div class="sub-card p-3.5 rounded-2xl">
-              <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Set 2 Dumbbells (lbs)</label>
-              <input type="number" step="2.5" placeholder="20" value="${dayState.dbSet2 || ''}" onchange="updateCondField('${day.id}', 'dbSet2', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-emerald-500" />
-            </div>
-          `;
+      const activeVideo = getDay4VideoForWeek(weekNum);
+      const isCardioHiit = activeVideo.key === 'cardio';
+
+      const extraInputsHTML = isCardioHiit
+        ? `
+          <div class="sub-card p-3.5 rounded-2xl">
+            <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Pacing Mode</label>
+            <select onchange="updateCondField('${day.id}', 'mode', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-emerald-500">
+              ${activeVideo.modes
+                .map(m => `<option value="${m}" ${dayState.mode === m ? 'selected' : ''}>${m}</option>`)
+                .join('')}
+            </select>
+          </div>
+          <div class="sub-card p-3.5 rounded-2xl">
+            <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Avg Heart Rate (bpm)</label>
+            <input type="number" placeholder="148" value="${dayState.bpm || ''}" onchange="updateCondField('${day.id}', 'bpm', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-emerald-500" />
+          </div>
+        `
+        : `
+          <div class="sub-card p-3.5 rounded-2xl">
+            <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Set 1 Dumbbells (lbs)</label>
+            <input type="number" step="2.5" placeholder="15" value="${dayState.dbSet1 || ''}" onchange="updateCondField('${day.id}', 'dbSet1', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="sub-card p-3.5 rounded-2xl">
+            <label class="block text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Set 2 Dumbbells (lbs)</label>
+            <input type="number" step="2.5" placeholder="20" value="${dayState.dbSet2 || ''}" onchange="updateCondField('${day.id}', 'dbSet2', this.value)" class="w-full themed-input rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-emerald-500" />
+          </div>
+        `;
 
       return `
         <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-200 dark:border-white/10">
             <div>
-              <span class="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">Week ${weekNum} • Guided Conditioning</span>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white mt-0.5">${day.title}</h2>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${day.focus}</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">Week ${weekNum} • Guided Conditioning</span>
+                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold">${activeVideo.badge}</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white mt-0.5">${isCardioHiit ? 'Day 4 — Cardio HIIT (20 Min)' : 'Day 4 — DB HIIT (30 Min)'}</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Alternating Schedule: W1 DB HIIT → W2 Cardio HIIT → W3 DB HIIT → W4 Deload</p>
             </div>
 
             <button
@@ -1364,8 +1457,8 @@
             <div class="aspect-video w-full bg-black">
               <iframe
                 class="w-full h-full"
-                src="https://www.youtube.com/embed/${day.video.embedId}"
-                title="${day.video.title}"
+                src="https://www.youtube.com/embed/${activeVideo.embedId}"
+                title="${activeVideo.title}"
                 frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen
@@ -1373,10 +1466,10 @@
             </div>
             <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 class="text-sm font-bold text-zinc-900 dark:text-white">${day.video.title}</h3>
-                <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">${day.video.details}</p>
+                <h3 class="text-sm font-bold text-zinc-900 dark:text-white">${activeVideo.title}</h3>
+                <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">${activeVideo.details}</p>
               </div>
-              <a href="${day.video.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <a href="${activeVideo.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
                 <span>Open YouTube</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
               </a>
@@ -1686,7 +1779,7 @@
       const yForVal = val => padT + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
 
       const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(24,24,27,0.09)';
-      const axisTextColor = isDark ? '#71717a' : '#71717a';
+      const axisTextColor = '#71717a';
       const labelTextColor = isDark ? '#f4f4f5' : '#18181b';
       const dotFillColor = isDark ? '#09090b' : '#ffffff';
 
@@ -1815,7 +1908,7 @@
       }
       clearInterval(timerInterval);
       timerRunning = true;
-      document.getElementById('timerStatus').textContent = 'Resting...';
+      document.getElementById('timerStatus').textContent = 'Running...';
       updateTimerUI();
 
       timerInterval = setInterval(() => {
@@ -1828,7 +1921,7 @@
           document.getElementById('timerStatus').textContent = 'Time is up!';
           updateTimerUI();
           playChime();
-          showToast('Rest complete — next set! 💪');
+          showToast('Timer complete! 💪');
         }
       }, 1000);
     }
